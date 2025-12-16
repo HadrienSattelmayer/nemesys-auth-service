@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nemesys-postgres
+    environment:
+      POSTGRES_DB: nemesys_auth
+      POSTGRES_USER: nemesys
+      POSTGRES_PASSWORD: nemesys123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nemesys -d nemesys_auth"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nemesys-auth-service
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: nemesys_auth
+      DB_USERNAME: nemesys
+      DB_PASSWORD: nemesys123
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production-minimum-256-bits
+      ACCESS_TOKEN_TTL_MINUTES: 10
+      REFRESH_TOKEN_TTL_DAYS: 15
+      INTERNAL_AUTH_TOKEN: internal-secret-token
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
