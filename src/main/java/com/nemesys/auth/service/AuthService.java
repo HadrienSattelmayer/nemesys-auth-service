@@ -39,7 +39,6 @@ public class AuthService {
     public TokenResponse login(String email, String password) {
         UserCredential user = userCredentialRepository.findByEmail(email)
                 .orElseThrow(AuthException::invalidCredentials);
-
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
             throw AuthException.invalidCredentials();
         }
